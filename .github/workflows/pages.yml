@@ -19,7 +19,9 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
+      # Refresh platform-specific optional dependencies in the existing lockfile.
+      - run: npm install --package-lock-only --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: node --test tests/hosting.test.mjs
       - uses: actions/configure-pages@v5
