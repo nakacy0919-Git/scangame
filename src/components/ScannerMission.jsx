@@ -1,3 +1,4 @@
+import { createAudio } from '../hosting.js';
 import React, { useState, useEffect, useRef } from 'react';
 
 export default function ScannerMission({ card, themeData, onComplete }) {
@@ -12,7 +13,7 @@ export default function ScannerMission({ card, themeData, onComplete }) {
   const recognitionRef = useRef(null);
 
   useEffect(() => {
-    const correctSound = new Audio('/correct.mp3');
+    const correctSound = createAudio('correct.mp3');
     correctSound.play().catch(e => e);
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;

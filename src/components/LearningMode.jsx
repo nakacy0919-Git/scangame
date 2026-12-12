@@ -1,3 +1,4 @@
+import { createAudio } from '../hosting.js';
 import React, { useState, useEffect } from 'react';
 
 export default function LearningMode({ gameData, onBack, bgmVolume, isMuted }) {
@@ -20,8 +21,8 @@ export default function LearningMode({ gameData, onBack, bgmVolume, isMuted }) {
   const [showTranslation, setShowTranslation] = useState(false);
   const [answerHistory, setAnswerHistory] = useState([]);
 
-  const correctSound = new Audio('/correct.mp3');
-  const incorrectSound = new Audio('/incorrect.mp3');
+  const [correctSound] = useState(() => createAudio('correct.mp3'));
+  const [incorrectSound] = useState(() => createAudio('incorrect.mp3'));
 
   const selectTheme = (themeKey) => {
     setActiveTheme(themeKey);

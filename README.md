@@ -1,16 +1,25 @@
-# React + Vite
+# ScanGame / Scannect
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite static classroom game. Firebase Realtime Database handles the existing multiplayer synchronization; no Vercel functions or server runtime are required.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm ci
+npm run dev
+npm run build
+npm run preview
+node --test tests/hosting.test.mjs
+```
 
-## React Compiler
+## Publish without Vercel
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Open repository Settings → Pages → Build and deployment → Source and choose GitHub Actions.
+2. Open Actions → Deploy ScanGame to GitHub Pages → Run workflow (main), if the initial push did not deploy.
+3. Expected default URL: https://nakacy0919-git.github.io/scangame/
+4. Verify host, scanner QR join, camera permissions, Firebase synchronization, audio and PDF downloads on the new HTTPS URL.
+5. Share the new URL with teachers. Pause the old Vercel project once the replacement is verified (or immediately if stopping access is more important). Do not delete the Firebase project. Existing custom domains require a separate DNS/Pages configuration if they are to be retained.
 
-## Expanding the ESLint configuration
+The Vite base and runtime asset URLs are relative so deployments work under a repository path or at a domain root. The existing vercel.json intentionally disables Vercel Git deployments; it does not stop traffic to existing deployments. GitHub Pages and Firebase still have their own quotas.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Existing Firebase data and game behavior are not migrated or changed by this hosting switch. Multiple independent classrooms currently use the same Firebase gameState/scans paths; room isolation is a separate future change.

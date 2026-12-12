@@ -1,3 +1,4 @@
+import { assetUrl, createAudio, scannerUrl } from './hosting.js';
 import { useState, useEffect, useRef } from 'react';
 import { Html5Qrcode } from 'html5-qrcode'; 
 import { database, ref, push, onChildAdded, onValue, set, serverTimestamp } from './firebase'; 
@@ -75,8 +76,8 @@ function App() {
   const [serverGameState, setServerGameState] = useState({ status: 'MENU', theme: null, scannedCodes: {} });
 
   const inputBuffer = useRef('');
-  const correctSound = new Audio('/correct.mp3');
-  const incorrectSound = new Audio('/incorrect.mp3');
+  const [correctSound] = useState(() => createAudio('correct.mp3'));
+  const [incorrectSound] = useState(() => createAudio('incorrect.mp3'));
 
   const latestStateRef = useRef({ status: gameStatus, theme: activeTheme, teamCount });
   const serverGameStateRef = useRef({ status: 'MENU', theme: null, scannedCodes: {} });
@@ -288,7 +289,8 @@ const onScanMobile = (decodedText) => {
 
     // ▼ エラー発動用の共通関数（全画面の真っ赤なエラーを出します）
     const triggerError = (msg) => {
-      const errorSound = new Audio('/incorrect.mp3');
+      const errorSound = incorrectSound;
+      errorSound.currentTime = 0;
       errorSound.play().catch(e=>e);
       
       setMessage(msg);
@@ -373,7 +375,7 @@ const onScanMobile = (decodedText) => {
                  {message.split('\n').map((line, i) => <div key={i}>{line}</div>)}
                </div>
              )}
-             <button onClick={() => { window.location.href = window.location.origin + '?mode=scanner'; }} className="btn-text-only" style={{marginTop: '20px'}}>Change Team</button>
+             <button onClick={() => { window.location.href = scannerUrl(); }} className="btn-text-only" style={{marginTop: '20px'}}>Change Team</button>
           </div>
         )}
       </div>
@@ -391,7 +393,7 @@ const onScanMobile = (decodedText) => {
       {gameStatus === 'MENU' && (
         <div className="menu-split-container">
           <div className="menu-left-block">
-            <img src="/scannetlogo.png" alt="Scannect" className="main-logo-split" />
+            <img src={assetUrl('scannetlogo.png')} alt="Scannect" className="main-logo-split" />
             <div className="theme-buttons-grid">
               <button onClick={() => selectTheme('cafe')} className="custom-btn"><span>☕ Cafe</span><span className="arrow"></span></button>
               <button onClick={() => selectTheme('sdgs')} className="custom-btn"><span>🌍 SDGs</span><span className="arrow"></span></button>
@@ -422,7 +424,7 @@ const onScanMobile = (decodedText) => {
               ))}
             </div>
             <div className="qr-display-box clickable-qr" onClick={() => setFullScreenQrTeam(activeQrTab)}>
-              <img src={`https://api.qrserver.com/v1/create-qr-code/?size=350x350&data=${encodeURIComponent(window.location.origin + '/?mode=scanner&team=' + activeQrTab)}`} alt="Join QR" />
+              <img src={`https://api.qrserver.com/v1/create-qr-code/?size=350x350&data=${encodeURIComponent(scannerUrl(activeQrTab))}`} alt="Join QR" />
               <div className="qr-hint">🔍 クリックで拡大表示</div>
             </div>
             <p className="qr-display-desc">生徒は自分のチームのタブを選んでスキャンしてください</p>
@@ -445,7 +447,7 @@ const onScanMobile = (decodedText) => {
         <div className="game-layout">
           <header className="game-header">
             <div className="header-left">
-              <img src="/scannetlogo.png" alt="Scannect" className="header-logo" />
+              <img src={assetUrl('scannetlogo.png')} alt="Scannect" className="header-logo" />
               <div className="theme-name">{GAME_DATA[activeTheme].title}</div>
             </div>
             <div className="header-center">
@@ -499,7 +501,7 @@ const onScanMobile = (decodedText) => {
         <div className="modal-overlay" onClick={() => setFullScreenQrTeam(null)} style={{zIndex: 300}}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{width: 'auto', padding: '40px', maxWidth: '90vw'}}>
             <h2 className={`team-title-huge team-title-${fullScreenQrTeam.toLowerCase()}`}>TEAM {fullScreenQrTeam}</h2>
-            <img src={`https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=${encodeURIComponent(window.location.origin + '/?mode=scanner&team=' + fullScreenQrTeam)}`} alt="Fullscreen QR" className="huge-qr-img" />
+            <img src={`https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=${encodeURIComponent(scannerUrl(fullScreenQrTeam))}`} alt="Fullscreen QR" className="huge-qr-img" />
             <button className="btn-save" onClick={() => setFullScreenQrTeam(null)}>閉じる</button>
           </div>
         </div>
@@ -511,17 +513,17 @@ const onScanMobile = (decodedText) => {
             <p style={{color: '#7f8c8d', marginBottom: '25px'}}>印刷して生徒に配布してください（A4サイズ推奨）</p>
             
             <div className="pdf-btn-group">
-              <a href="/materials/airport.pdf" download="Scannect_Airport_Cards.pdf" className="pdf-dl-btn">📄 Airport (空港)</a>
-              <a href="/materials/cafe.pdf" download="Scannect_Cafe_Cards.pdf" className="pdf-dl-btn">📄 Cafe (カフェ)</a>
-              <a href="/materials/help.pdf" download="Scannect_Help_Cards.pdf" className="pdf-dl-btn">📄 Help (人助け)</a>
-              <a href="/materials/hotel.pdf" download="Scannect_Hotel_Cards.pdf" className="pdf-dl-btn">📄 Hotel (ホテル)</a>
-              <a href="/materials/media.pdf" download="Scannect_Media_Cards.pdf" className="pdf-dl-btn">📄 Media (メディア)</a>
-              <a href="/materials/revitalization.pdf" download="Scannect_Revitalization_Cards.pdf" className="pdf-dl-btn">📄 Revitalization (地域活性)</a>
-              <a href="/materials/sdgs.pdf" download="Scannect_SDGs_Cards.pdf" className="pdf-dl-btn">📄 SDGs</a>
-              <a href="/materials/volunteer.pdf" download="Scannect_Volunteer_Cards.pdf" className="pdf-dl-btn">📄 Volunteer (ボランティア)</a>
-              <a href="/materials/zoo.pdf" download="Scannect_Zoo_Cards.pdf" className="pdf-dl-btn">📄 Zoo (動物園)</a>
-              <a href="/materials/worry.pdf" download="Scannect_Worry_Cards.pdf" className="pdf-dl-btn">📄 Worries (高校生の悩み)</a>
-              <a href="/materials/english.pdf" download="Scannect_English_Cards.pdf" className="pdf-dl-btn">📄 English (英語学習の悩み)</a>
+              <a href={assetUrl('materials/airport.pdf')} download="Scannect_Airport_Cards.pdf" className="pdf-dl-btn">📄 Airport (空港)</a>
+              <a href={assetUrl('materials/cafe.pdf')} download="Scannect_Cafe_Cards.pdf" className="pdf-dl-btn">📄 Cafe (カフェ)</a>
+              <a href={assetUrl('materials/help.pdf')} download="Scannect_Help_Cards.pdf" className="pdf-dl-btn">📄 Help (人助け)</a>
+              <a href={assetUrl('materials/hotel.pdf')} download="Scannect_Hotel_Cards.pdf" className="pdf-dl-btn">📄 Hotel (ホテル)</a>
+              <a href={assetUrl('materials/media.pdf')} download="Scannect_Media_Cards.pdf" className="pdf-dl-btn">📄 Media (メディア)</a>
+              <a href={assetUrl('materials/revitalization.pdf')} download="Scannect_Revitalization_Cards.pdf" className="pdf-dl-btn">📄 Revitalization (地域活性)</a>
+              <a href={assetUrl('materials/sdgs.pdf')} download="Scannect_SDGs_Cards.pdf" className="pdf-dl-btn">📄 SDGs</a>
+              <a href={assetUrl('materials/volunteer.pdf')} download="Scannect_Volunteer_Cards.pdf" className="pdf-dl-btn">📄 Volunteer (ボランティア)</a>
+              <a href={assetUrl('materials/zoo.pdf')} download="Scannect_Zoo_Cards.pdf" className="pdf-dl-btn">📄 Zoo (動物園)</a>
+              <a href={assetUrl('materials/worry.pdf')} download="Scannect_Worry_Cards.pdf" className="pdf-dl-btn">📄 Worries (高校生の悩み)</a>
+              <a href={assetUrl('materials/english.pdf')} download="Scannect_English_Cards.pdf" className="pdf-dl-btn">📄 English (英語学習の悩み)</a>
             </div>
 
             <button className="btn-save" onClick={() => setIsDownloadOpen(false)} style={{marginTop: '30px', backgroundColor: '#95a5a6'}}>

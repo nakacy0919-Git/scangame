@@ -1,3 +1,4 @@
+import { createAudio } from '../hosting.js';
 import { useEffect, useRef } from 'react';
 
 export function useBGM(appMode, gameStatus, bgmVolume, isMuted) {
@@ -6,9 +7,9 @@ export function useBGM(appMode, gameStatus, bgmVolume, isMuted) {
 
   useEffect(() => {
     if (appMode === 'HOST_MENU') {
-      menuBgmRef.current = new Audio('/menu-bgm.mp3');
+      menuBgmRef.current = createAudio('menu-bgm.mp3');
       menuBgmRef.current.loop = true;
-      playBgmRef.current = new Audio('/play-bgm.mp3');
+      playBgmRef.current = createAudio('play-bgm.mp3');
       playBgmRef.current.loop = true;
     }
     return () => {
